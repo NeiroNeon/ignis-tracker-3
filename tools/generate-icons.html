@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Генератор PNG-иконок — Profession Tracker</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0F1115; color: #fff; padding: 24px; max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; margin-bottom: 8px; }
+  p { color: #94A3B8; font-size: 13px; margin-bottom: 20px; }
+  button { background: #F59E0B; color: #000; border: none; border-radius: 10px; padding: 12px 20px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  button:active { transform: scale(0.97); }
+  #log { margin-top: 16px; font-family: monospace; font-size: 12px; color: #64748B; white-space: pre-wrap; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .grid img { border-radius: 10px; border: 1px solid #262A34; }
+</style>
+</head>
+<body>
+<h1>Генератор PNG-иконок</h1>
+<p>Рендерит img/icon.svg в PNG-набор 72–512 px. Открой файл в браузере (или в превью), нажми кнопку, сохрани полученные файлы в папку <b>img/</b> проекта.</p>
+<button id="genBtn">Сгенерировать и скачать PNG</button>
+<div id="log"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const SIZES = [72, 96, 128, 144, 152, 192, 384, 512];
+const log = (msg) => { document.getElementById('log').textContent += msg + '\n'; };
+
+function svgToDataUrl(svgText) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+}
+
+async function fetchSvg() {
+  const res = await fetch('../img/icon.svg');
+  if (!res.ok) throw new Error('Не удалось прочитать img/icon.svg');
+  return res.text();
+}
+
+function renderPng(svgText, size) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, size, size);
+      canvas.toBlob((blob) => {
+        if (!blob) { reject(new Error('toBlob failed')); return; }
+        resolve(blob);
+      }, 'image/png');
+    };
+    img.onerror = () => reject(new Error('Не удалось загрузить SVG'));
+    img.src = svgToDataUrl(svgText);
+  });
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+document.getElementById('genBtn').addEventListener('click', async () => {
+  const logEl = document.getElementById('log');
+  const grid = document.getElementById('grid');
+  logEl.textContent = '';
+  grid.innerHTML = '';
+  try {
+    const svgText = await fetchSvg();
+    log('SVG прочитан, рендерю...');
+    for (const size of SIZES) {
+      const blob = await renderPng(svgText, size);
+      const name = `icon-${size}.png`;
+      downloadBlob(blob, name);
+      log(`✓ ${name} (${Math.round(blob.size / 1024)} КБ)`);
+      // превью
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(blob);
+      img.width = Math.min(72, size);
+      img.height = Math.min(72, size);
+      img.title = name;
+      grid.appendChild(img);
+      await new Promise((r) => setTimeout(r, 350)); // пауза между скачиваниями
+    }
+    log('\nГотово! Перемести PNG-файлы в папку img/ проекта и обнови manifest.json (см. manifest.icons).');
+  } catch (e) {
+    log('ОШИБКА: ' + e.message);
+  }
+});
+</script>
+</body>
+</html>

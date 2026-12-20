@@ -1,0 +1,21 @@
+# Зависимости (если когда-нибудь добавим)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Операционные системы
+desktop.ini

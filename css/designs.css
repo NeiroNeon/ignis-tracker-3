@@ -1,0 +1,645 @@
+/* ============================================================
+   Profession Tracker — Альтернативные дизайны (v2.5)
+   Файл грузится лениво из секретного меню (js/app.js → loadDesignsCss).
+   Активация: <html data-design="…">.
+   Каждый дизайн — полноценный другойlook: свои токены, типографика,
+   формы, навигация. Desktop-адаптация включена для всех дизайнов.
+   ============================================================ */
+
+/* ============================================================
+   1. НЕОН (frost) — киберпанк-тёмный
+   ============================================================ */
+:root[data-design="frost"] {
+  --bg: #05070d;
+  --bg-elev: #0a0e18;
+  --card: #0c1120;
+  --card-2: #111830;
+  --card-border: #1c2745;
+  --card-border-2: #2a3a66;
+  --accent: #22d3ee;
+  --accent-2: #06b6d4;
+  --accent-glow: rgba(34,211,238,0.35);
+  --emerald: #34d399;
+  --blue: #818cf8;
+  --text: #e6f6ff;
+  --text-muted: #7d95b8;
+  --text-dim: #4d617f;
+  --danger: #fb7185;
+  --shadow: 0 8px 30px rgba(0,0,0,0.6);
+  --shadow-lg: 0 24px 60px rgba(0,0,0,0.7);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+  --track: #14203c;
+  --row-line: #16203a;
+  --nav-bg: rgba(6,9,16,0.94);
+  --sheet-hover: #16203c;
+  --handle: #2a3a66;
+  --scrim: rgba(2,4,10,0.7);
+  --glow-bg-1: rgba(34,211,238,0.10);
+  --glow-bg-2: rgba(232,121,249,0.07);
+  --card-sheen: rgba(34,211,238,0.05);
+  --card-sheen-0: rgba(34,211,238,0);
+  --btn-active: #14203c;
+  --on-accent: #02121a;
+  --sk-shimmer: rgba(34,211,238,0.10);
+  --leader-grad: linear-gradient(135deg,#0c1a30,#0a0e18);
+  --cal-glow: rgba(34,211,238,0.12);
+  --font-display: "Unbounded", var(--font-sys);
+}
+
+:root[data-design="frost-light"] {
+  --bg: #eef7fb;
+  --bg-elev: #ffffff;
+  --card: #ffffff;
+  --card-2: #e3f1f8;
+  --card-border: #c9e2ee;
+  --card-border-2: #a5cfe2;
+  --accent: #0891b2;
+  --accent-2: #0e7490;
+  --accent-glow: rgba(8,145,178,0.25);
+  --text: #0b2233;
+  --text-muted: #47657c;
+  --text-dim: #7b97ab;
+  --track: #d8ebf4;
+  --row-line: #dcebf3;
+  --nav-bg: rgba(255,255,255,0.94);
+  --sheet-hover: #e3f1f8;
+  --handle: #a5cfe2;
+  --scrim: rgba(11,34,51,0.4);
+  --glow-bg-1: rgba(8,145,178,0.08);
+  --glow-bg-2: rgba(217,70,239,0.06);
+  --card-sheen: rgba(255,255,255,0.7);
+  --card-sheen-0: rgba(255,255,255,0);
+  --btn-active: #e3f1f8;
+  --on-accent: #ffffff;
+  --sk-shimmer: rgba(255,255,255,0.8);
+  --leader-grad: linear-gradient(135deg,#e8f7fd,#ffffff);
+  --cal-glow: rgba(8,145,178,0.12);
+  --font-display: "Unbounded", var(--font-sys);
+}
+
+/* Неоновые акценты */
+:root[data-design^="frost"] {
+  background:
+    radial-gradient(1000px 500px at 80% -140px, var(--glow-bg-1), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, var(--glow-bg-2), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+:root[data-design^="frost"] body {
+  background:
+    radial-gradient(1000px 500px at 80% -140px, var(--glow-bg-1), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, var(--glow-bg-2), transparent 55%),
+    var(--bg);
+}
+
+:root[data-design^="frost"] .profession-card,
+:root[data-design^="frost"] .skill-card,
+:root[data-design^="frost"] .leader-card,
+:root[data-design^="frost"] .income-card,
+:root[data-design^="frost"] .data-card {
+  border-radius: 6px;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 0 0 1px rgba(34,211,238,0.06), 0 0 24px rgba(34,211,238,0.05);
+  position: relative;
+}
+
+:root[data-design^="frost"] .profession-card::before,
+:root[data-design^="frost"] .skill-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 30%, rgba(34,211,238,0.06) 50%, transparent 70%);
+}
+
+:root[data-design^="frost"] .pc-icon,
+:root[data-design^="frost"] .sk-icon {
+  border-radius: 6px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+:root[data-design^="frost"] .pc-open,
+:root[data-design^="frost"] .sheet-confirm,
+:root[data-design^="frost"] .btn-primary {
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+:root[data-design^="frost"] .view-title,
+:root[data-design^="frost"] .header-title {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-design^="frost"] .bottom-nav {
+  border-top: 1px solid rgba(34,211,238,0.25);
+  box-shadow: 0 -8px 30px rgba(34,211,238,0.08);
+}
+
+:root[data-design^="frost"] .nav-item.active {
+  text-shadow: 0 0 12px var(--accent-glow);
+}
+
+:root[data-design^="frost"] .cal-day {
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+}
+
+:root[data-design^="frost"] .cal-day.today {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 16px var(--accent-glow);
+}
+
+:root[data-design^="frost"] .bottomsheet {
+  border-radius: 10px 10px 0 0;
+  border-top: 1px solid rgba(34,211,238,0.3);
+}
+
+:root[data-design^="frost"] .design-panel {
+  border-style: solid;
+  border-color: rgba(34,211,238,0.35);
+  background: rgba(34,211,238,0.05);
+}
+
+/* ============================================================
+   2. БУМАГА (paper) — светлый минимализм с засечками
+   ============================================================ */
+:root[data-design="paper"] {
+  --bg: #f5efe2;
+  --bg-elev: #fbf7ee;
+  --card: #fffdf7;
+  --card-2: #efe7d5;
+  --card-border: #e0d6c0;
+  --card-border-2: #cfc2a5;
+  --accent: #b45309;
+  --accent-2: #92400e;
+  --accent-glow: rgba(180,83,9,0.18);
+  --emerald: #3f6212;
+  --blue: #1d4ed8;
+  --text: #292524;
+  --text-muted: #78716c;
+  --text-dim: #a8a29e;
+  --danger: #b91c1c;
+  --danger-glow: rgba(185,28,28,0.12);
+  --shadow: 0 2px 10px rgba(68,54,32,0.08);
+  --shadow-lg: 0 14px 34px rgba(68,54,32,0.14);
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 10px;
+  --track: #e7dcc4;
+  --row-line: #e7dcc4;
+  --nav-bg: rgba(251,247,238,0.96);
+  --sheet-hover: #f1e9d8;
+  --handle: #cfc2a5;
+  --scrim: rgba(41,37,36,0.35);
+  --scrim-strong: rgba(41,37,36,0.5);
+  --glow-bg-1: rgba(180,83,9,0.05);
+  --glow-bg-2: rgba(63,98,18,0.04);
+  --card-sheen: rgba(255,255,255,0.5);
+  --card-sheen-0: rgba(255,255,255,0);
+  --btn-active: #f1e9d8;
+  --on-accent: #fffdf7;
+  --sk-shimmer: rgba(255,255,255,0.9);
+  --leader-grad: linear-gradient(135deg,#fdf8ec,#f5efe2);
+  --cal-glow: rgba(180,83,9,0.10);
+  --header-bg: #f5efe2;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sys: Georgia, "Times New Roman", serif;
+}
+
+:root[data-design="paper-dark"] {
+  --bg: #211d18;
+  --bg-elev: #2a251e;
+  --card: #2e2820;
+  --card-2: #3a332a;
+  --card-border: #453c30;
+  --card-border-2: #5a4f3f;
+  --accent: #f59e0b;
+  --accent-2: #d97706;
+  --accent-glow: rgba(245,158,11,0.2);
+  --emerald: #84cc16;
+  --blue: #60a5fa;
+  --text: #f0e9db;
+  --text-muted: #b3a894;
+  --text-dim: #857a67;
+  --danger: #f87171;
+  --danger-glow: rgba(248,113,113,0.14);
+  --shadow: 0 6px 20px rgba(0,0,0,0.4);
+  --shadow-lg: 0 18px 40px rgba(0,0,0,0.5);
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-lg: 10px;
+  --track: #3a332a;
+  --row-line: #3a332a;
+  --nav-bg: rgba(42,37,30,0.96);
+  --sheet-hover: #3a332a;
+  --handle: #5a4f3f;
+  --scrim: rgba(0,0,0,0.55);
+  --scrim-strong: rgba(0,0,0,0.7);
+  --glow-bg-1: rgba(245,158,11,0.06);
+  --glow-bg-2: rgba(132,204,22,0.04);
+  --card-sheen: rgba(255,255,255,0.03);
+  --card-sheen-0: rgba(255,255,255,0);
+  --btn-active: #3a332a;
+  --on-accent: #211d18;
+  --sk-shimmer: rgba(255,255,255,0.06);
+  --leader-grad: linear-gradient(135deg,#332c23,#2a251e);
+  --cal-glow: rgba(245,158,11,0.10);
+  --header-bg: #211d18;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sys: Georgia, "Times New Roman", serif;
+}
+
+:root[data-design^="paper"] .profession-card,
+:root[data-design^="paper"] .skill-card,
+:root[data-design^="paper"] .leader-card,
+:root[data-design^="paper"] .income-card,
+:root[data-design^="paper"] .data-card {
+  border-width: 1px;
+  box-shadow: var(--shadow);
+}
+
+:root[data-design^="paper"] .view-title,
+:root[data-design^="paper"] .header-title,
+:root[data-design^="paper"] .pc-name,
+:root[data-design^="paper"] .sk-name {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+:root[data-design^="paper"] .pc-open,
+:root[data-design^="paper"] .sheet-confirm {
+  border-radius: 4px;
+}
+
+:root[data-design^="paper"] .bottom-nav {
+  border-top: 1px solid var(--card-border);
+  box-shadow: 0 -4px 16px rgba(68,54,32,0.06);
+}
+
+:root[data-design^="paper"] .cal-day {
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-elev);
+}
+
+:root[data-design^="paper"] .cal-day.today {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+:root[data-design^="paper"] .pc-emb,
+:root[data-design^="paper"] .pc-icon {
+  border-radius: 4px;
+}
+
+:root[data-design^="paper"] .design-panel {
+  border-style: solid;
+  border-color: var(--card-border-2);
+  background: var(--bg-elev);
+}
+
+/* ============================================================
+   3. БРУТАЛИЗМ (neo) — жёсткие рамки, тени со смещением
+   ============================================================ */
+:root[data-design="neo"] {
+  --bg: #fef3c7;
+  --bg-elev: #fffbeb;
+  --card: #ffffff;
+  --card-2: #fde68a;
+  --card-border: #111827;
+  --card-border-2: #111827;
+  --accent: #facc15;
+  --accent-2: #eab308;
+  --accent-glow: rgba(250,204,21,0.5);
+  --emerald: #22c55e;
+  --blue: #3b82f6;
+  --text: #111827;
+  --text-muted: #374151;
+  --text-dim: #6b7280;
+  --danger: #ef4444;
+  --danger-glow: rgba(239,68,68,0.25);
+  --shadow: 4px 4px 0 #111827;
+  --shadow-lg: 8px 8px 0 #111827;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --track: #fde68a;
+  --row-line: #111827;
+  --nav-bg: #fffbeb;
+  --sheet-hover: #fde68a;
+  --handle: #111827;
+  --scrim: rgba(17,24,39,0.5);
+  --scrim-strong: rgba(17,24,39,0.65);
+  --glow-bg-1: rgba(250,204,21,0.25);
+  --glow-bg-2: rgba(59,130,246,0.12);
+  --card-sheen: rgba(255,255,255,0);
+  --card-sheen-0: rgba(255,255,255,0);
+  --btn-active: #fde68a;
+  --on-accent: #111827;
+  --sk-shimmer: rgba(255,255,255,0.9);
+  --leader-grad: linear-gradient(135deg,#fde68a,#facc15);
+  --cal-glow: rgba(250,204,21,0.3);
+  --header-bg: #fef3c7;
+  --font-display: "Unbounded", var(--font-sys);
+}
+
+:root[data-design="neo-dark"] {
+  --bg: #111827;
+  --bg-elev: #1f2937;
+  --card: #1f2937;
+  --card-2: #374151;
+  --card-border: #facc15;
+  --card-border-2: #facc15;
+  --accent: #facc15;
+  --accent-2: #eab308;
+  --accent-glow: rgba(250,204,21,0.35);
+  --emerald: #4ade80;
+  --blue: #60a5fa;
+  --text: #f9fafb;
+  --text-muted: #d1d5db;
+  --text-dim: #9ca3af;
+  --danger: #f87171;
+  --danger-glow: rgba(248,113,113,0.3);
+  --shadow: 4px 4px 0 #facc15;
+  --shadow-lg: 8px 8px 0 #facc15;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --track: #374151;
+  --row-line: #facc15;
+  --nav-bg: #111827;
+  --sheet-hover: #374151;
+  --handle: #facc15;
+  --scrim: rgba(0,0,0,0.6);
+  --scrim-strong: rgba(0,0,0,0.75);
+  --glow-bg-1: rgba(250,204,21,0.08);
+  --glow-bg-2: rgba(96,165,250,0.06);
+  --card-sheen: rgba(255,255,255,0);
+  --card-sheen-0: rgba(255,255,255,0);
+  --btn-active: #374151;
+  --on-accent: #111827;
+  --sk-shimmer: rgba(250,204,21,0.12);
+  --leader-grad: linear-gradient(135deg,#374151,#1f2937);
+  --cal-glow: rgba(250,204,21,0.15);
+  --header-bg: #111827;
+  --font-display: "Unbounded", var(--font-sys);
+}
+
+:root[data-design^="neo"] {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 22px, var(--glow-bg-1) 22px 24px),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+:root[data-design^="neo"] body {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 22px, var(--glow-bg-1) 22px 24px),
+    var(--bg);
+}
+
+:root[data-design^="neo"] .profession-card,
+:root[data-design^="neo"] .skill-card,
+:root[data-design^="neo"] .leader-card,
+:root[data-design^="neo"] .income-card,
+:root[data-design^="neo"] .data-card,
+:root[data-design^="neo"] .bottomsheet,
+:root[data-design^="neo"] .sheet-input,
+:root[data-design^="neo"] .pc-open,
+:root[data-design^="neo"] .sheet-confirm,
+:root[data-design^="neo"] .cal-day,
+:root[data-design^="neo"] .icon-btn,
+:root[data-design^="neo"] .action-btn {
+  border: 2px solid var(--card-border) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--shadow);
+}
+
+:root[data-design^="neo"] .pc-open:active,
+:root[data-design^="neo"] .sheet-confirm:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--card-border);
+}
+
+:root[data-design^="neo"] .view-title,
+:root[data-design^="neo"] .header-title {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+}
+
+:root[data-design^="neo"] .bottom-nav {
+  border-top: 3px solid var(--card-border);
+  box-shadow: none;
+}
+
+:root[data-design^="neo"] .nav-item.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:root[data-design^="neo"] .cal-day.today {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow: var(--shadow);
+}
+
+:root[data-design^="neo"] .sk-chip,
+:root[data-design^="neo"] .bottomsheet { border-radius: 0; }
+
+:root[data-design^="neo"] .design-panel {
+  border: 2px solid var(--card-border);
+  border-radius: 0;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   4. ЛЕС (forest) — глубокая зелёная тема
+   ============================================================ */
+:root[data-design="forest"] {
+  --bg: #07120c;
+  --bg-elev: #0b1a11;
+  --card: #0e2115;
+  --card-2: #143020;
+  --card-border: #1d4229;
+  --card-border-2: #2a5c3a;
+  --accent: #34d399;
+  --accent-2: #10b981;
+  --accent-glow: rgba(52,211,153,0.3);
+  --emerald: #34d399;
+  --blue: #38bdf8;
+  --text: #e8f5ec;
+  --text-muted: #8fb39d;
+  --text-dim: #5f7f6b;
+  --danger: #f87171;
+  --danger-glow: rgba(248,113,113,0.16);
+  --shadow: 0 10px 28px rgba(0,0,0,0.5);
+  --shadow-lg: 0 24px 50px rgba(0,0,0,0.6);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --radius-lg: 26px;
+  --track: #16351f;
+  --row-line: #16351f;
+  --nav-bg: rgba(7,18,12,0.94);
+  --sheet-hover: #16351f;
+  --handle: #2a5c3a;
+  --scrim: rgba(3,10,6,0.65);
+  --scrim-strong: rgba(3,10,6,0.8);
+  --glow-bg-1: rgba(52,211,153,0.09);
+  --glow-bg-2: rgba(163,230,53,0.05);
+  --card-sheen: rgba(52,211,153,0.04);
+  --card-sheen-0: rgba(52,211,153,0);
+  --btn-active: #16351f;
+  --on-accent: #052e1b;
+  --sk-shimmer: rgba(52,211,153,0.10);
+  --leader-grad: linear-gradient(135deg,#123023,#0b1a11);
+  --cal-glow: rgba(52,211,153,0.12);
+  --header-bg: #07120c;
+  --font-display: "Unbounded", var(--font-sys);
+}
+
+:root[data-design="forest-dark"] {
+  --bg: #04100a;
+  --bg-elev: #081711;
+  --card: #0a1d13;
+  --card-2: #102b1c;
+  --card-border: #1a3d27;
+  --card-border-2: #265538;
+  --accent: #4ade80;
+  --accent-2: #22c55e;
+  --accent-glow: rgba(74,222,128,0.3);
+  --text: #eaf7ee;
+  --text-muted: #93b8a1;
+  --text-dim: #64836f;
+  --track: #123322;
+  --row-line: #123322;
+  --nav-bg: rgba(4,16,10,0.94);
+  --sheet-hover: #123322;
+  --handle: #265538;
+  --scrim: rgba(1,6,3,0.7);
+  --scrim-strong: rgba(1,6,3,0.85);
+  --glow-bg-1: rgba(74,222,128,0.08);
+  --glow-bg-2: rgba(56,189,248,0.05);
+  --card-sheen: rgba(74,222,128,0.03);
+  --card-sheen-0: rgba(74,222,128,0);
+  --btn-active: #123322;
+  --on-accent: #03170d;
+  --sk-shimmer: rgba(74,222,128,0.10);
+  --leader-grad: linear-gradient(135deg,#0f2c1c,#081711);
+  --cal-glow: rgba(74,222,128,0.12);
+  --header-bg: #04100a;
+  --font-display: "Unbounded", var(--font-sys);
+}
+
+:root[data-design^="forest"] {
+  background:
+    radial-gradient(900px 480px at 85% -120px, var(--glow-bg-1), transparent 60%),
+    radial-gradient(700px 400px at 0% 110%, var(--glow-bg-2), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+:root[data-design^="forest"] body {
+  background:
+    radial-gradient(900px 480px at 85% -120px, var(--glow-bg-1), transparent 60%),
+    radial-gradient(700px 400px at 0% 110%, var(--glow-bg-2), transparent 55%),
+    var(--bg);
+}
+
+:root[data-design^="forest"] .profession-card,
+:root[data-design^="forest"] .skill-card,
+:root[data-design^="forest"] .leader-card,
+:root[data-design^="forest"] .income-card,
+:root[data-design^="forest"] .data-card {
+  border-width: 1px;
+  box-shadow: 0 0 0 1px rgba(52,211,153,0.04), var(--shadow);
+}
+
+:root[data-design^="forest"] .pc-icon,
+:root[data-design^="forest"] .sk-icon {
+  border-radius: 50% 50% 50% 8px;
+}
+
+:root[data-design^="forest"] .pc-open,
+:root[data-design^="forest"] .sheet-confirm {
+  border-radius: 999px;
+}
+
+:root[data-design^="forest"] .bottom-nav {
+  border-top: 1px solid rgba(52,211,153,0.2);
+  border-radius: 20px 20px 0 0;
+}
+
+:root[data-design^="forest"] .cal-day {
+  border-radius: 12px;
+}
+
+:root[data-design^="forest"] .cal-day.today {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 18px var(--accent-glow);
+}
+
+:root[data-design^="forest"] .design-panel {
+  border-style: solid;
+  border-color: rgba(52,211,153,0.3);
+  background: rgba(52,211,153,0.05);
+}
+
+/* ============================================================
+   Desktop-адаптация альтернативных дизайнов
+   (переопределяем layout-решения каждого бренда)
+   ============================================================ */
+@media (min-width: 768px) {
+  /* Неоновый сайдбар */
+  :root[data-design^="frost"] .bottom-nav {
+    border-right: 1px solid rgba(34,211,238,0.3);
+    border-top: none;
+    box-shadow: 8px 0 30px rgba(34,211,238,0.06);
+  }
+
+  :root[data-design^="frost"] .bottomsheet {
+    border-radius: 8px;
+    border: 1px solid rgba(34,211,238,0.35);
+  }
+
+  /* Бумага: центрированная колонка, засечки уже */
+  :root[data-design^="paper"] .bottomsheet { border-radius: 8px; }
+
+  :root[data-design^="paper"] .professions-grid,
+  :root[data-design^="paper"] .skills-grid { gap: 20px; }
+
+  /* Брутализм: жёсткие тени и на десктопе */
+  :root[data-design^="neo"] .bottom-nav {
+    border-right: 3px solid var(--card-border);
+    border-top: none;
+  }
+
+  :root[data-design^="neo"] .bottomsheet {
+    border: 3px solid var(--card-border);
+    box-shadow: var(--shadow-lg);
+  }
+
+  :root[data-design^="neo"] .profession-card:hover,
+  :root[data-design^="neo"] .skill-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--card-border);
+  }
+
+  /* Лес: мягкие скругления на десктопе */
+  :root[data-design^="forest"] .bottom-nav {
+    border-radius: 0;
+    border-right: 1px solid rgba(52,211,153,0.22);
+    border-top: none;
+  }
+
+  :root[data-design^="forest"] .bottomsheet { border-radius: 22px; }
+}
+
+/* Уважение к prefers-reduced-motion уже обработано в style.css */
