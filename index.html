@@ -158,7 +158,8 @@
         <div class="leader-progress"><div class="leader-fill" id="leaderFill"></div></div>
         <div class="mini-candles" id="miniCandles" aria-hidden="true"></div>
       </div>
-      <div class="bars-list" id="barsList"></div>
+      <!-- Плашки профилей с круговыми диаграммами (стиль kod_element.html) -->
+      <div class="ia-grid" id="iaGrid"></div>
       <div class="income-card">
         <div class="income-left">
           <div class="income-label">Итоговый доход</div>
@@ -375,6 +376,17 @@
     <button class="sheet-confirm" id="sheetConfirm">Запустить КД</button>
     <button class="sheet-cancel" id="sheetClose">Отмена</button>
     <div class="sheet-bottom-pad"></div>
+  </div>
+</div>
+
+<!-- ============ Модалка: детали профиля (аналитика) ============ -->
+<div class="ia-modal-overlay" id="iaModalOverlay" aria-modal="true" role="dialog" aria-hidden="true">
+  <div class="ia-modal-content">
+    <button class="ia-modal-close" id="iaModalClose" aria-label="Закрыть">×</button>
+    <button class="ia-modal-back" id="iaModalBack">← Назад к списку</button>
+    <h2 class="ia-modal-title" id="iaModalTitle"></h2>
+    <p class="ia-modal-subtitle" id="iaModalSubtitle"></p>
+    <div id="iaModalBody"></div>
   </div>
 </div>
 

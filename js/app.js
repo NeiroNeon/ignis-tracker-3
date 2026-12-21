@@ -58,7 +58,8 @@ class UI {
       'viewDashboard', 'viewProfession', 'viewCalendar', 'viewAnalytics',
       'skillsGrid', 'professionsGrid', 'calGrid', 'calMonth', 'calPrev', 'calNext', 'calStats',
       'calDetail', 'calDetailDate', 'calList',
-      'barsList', 'leaderName', 'leaderSub', 'leaderShare', 'leaderFill', 'incomeAmount',
+      'iaGrid', 'iaModalOverlay', 'iaModalClose', 'iaModalBack', 'iaModalTitle', 'iaModalSubtitle', 'iaModalBody',
+      'leaderName', 'leaderSub', 'leaderShare', 'leaderFill', 'incomeAmount',
       'overlaySettings', 'themeSwitch', 'btnReplayTutorial', 'settingsCloseBtn',
       'onboardOverlay', 'onboardArt', 'onboardTitle', 'onboardText', 'onboardDots', 'onboardNext', 'onboardSkip',
       'overlayContact', 'contactList', 'contactCloseBtn',
@@ -730,34 +731,10 @@ class UI {
     if (leaderShare) leaderShare.textContent = total > 0 ? `${leaderPct}%` : '—%';
     if (leaderFill) leaderFill.style.width = total > 0 ? `${leaderPct}%` : '0%';
 
-    const bars = this.elements.barsList;
-    bars.innerHTML = '';
-
-    // Сортировка баров по убыванию
-    const sorted = Object.entries(counts).sort((a, b) => b[1].count - a[1].count);
-    if (sorted.length === 0) {
-      bars.innerHTML = '<div class="bars-empty">Пока нет продаж за период</div>';
-    }
-    sorted.forEach(([, entry], idx) => {
-      const { count: c, prof, skill } = entry;
-      const name = skill.name;
-      const color = prof.color || PALETTE[0];
-      const icon = SKILL_ICONS[skill.icon] || SKILL_ICONS.sparkles;
-      const pct = total > 0 ? Math.round((c / total) * 100) : 0;
-      const row = document.createElement('div');
-      row.className = 'bar-row';
-      row.innerHTML = `
-        <div class="bar-icon" style="color:${esc(color)}">${icon}</div>
-        <div class="bar-label">
-          <div class="bar-name">${esc(name)}</div>
-          <div class="bar-meta">${esc(prof.name)} • ${c} ${pluralRu(c, 'продажа', 'продажи', 'продаж')} • ${pct}%</div>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:0%;background:${esc(color)}"></div></div>
-        <div class="bar-value">${c}</div>
-      `;
-      bars.appendChild(row);
-      setTimeout(() => { row.querySelector('.bar-fill').style.width = `${pct}%`; }, 60 + idx * 40);
-    });
+    // Плашки профилей с круговыми диаграммами (стиль kod_element.html):
+    // топ-3 по числу продаж + плашка «•••» со скрытыми. Тап — модалка.
+    this._iaTotal = total;
+    this.renderAnalyticsCards(counts, total);
 
     // Мини-свечная диаграмма: продажи за последние 7 дней (стиль референса)
     const candles = document.getElementById('miniCandles');
@@ -781,6 +758,197 @@ class UI {
     const incomeAmount = this.elements.incomeAmount;
     // В аналитике — без сокращений, полное число с разделителями
     if (incomeAmount) incomeAmount.textContent = income.toLocaleString('ru-RU');
+  }
+
+  /* ---------- Analytics: плашки профилей с донат-диаграммами ---------- */
+
+  /** Собрать данные по профессиям из counts (ключ «profId:skillId») */
+  _analyticsProfData(counts) {
+    const map = new Map();
+    Object.values(counts).forEach(({ count, prof, skill }) => {
+      if (!map.has(prof.id)) map.set(prof.id, { prof, skills: [], total: 0 });
+      const e = map.get(prof.id);
+      e.skills.push({ name: skill.name, count, icon: skill.icon });
+      e.total += count;
+    });
+    return [...map.values()].sort((a, b) => b.total - a.total);
+  }
+
+  /** Кольцевая диаграмма: топ-1 навык + остальные (как в kod_element.html) */
+  _iaDonutSvg(topCount, restCount) {
+    const R = 36;
+    const CIRC = 2 * Math.PI * R;
+    const total = topCount + restCount || 1;
+    const gap = 5;
+    const p1 = Math.max(0, (topCount / total) * CIRC - gap);
+    const p2 = Math.max(0, (restCount / total) * CIRC - gap);
+    const off2 = -(topCount / total) * CIRC;
+    const color1 = 'var(--accent)';
+    const color2 = 'var(--card-border-2)';
+    const seg = (len, offset, color) =>
+      `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${color}" stroke-width="14" ` +
+      `stroke-dasharray="${len} ${CIRC - len}" stroke-dashoffset="${offset}" transform="rotate(-90 50 50)"/>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${seg(p1, 0, color1)}${seg(p2, off2, color2)}</svg>`;
+  }
+
+  renderAnalyticsCards(counts, total) {
+    const grid = this.elements.iaGrid;
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    const data = this._analyticsProfData(counts);
+    if (data.length === 0) {
+      grid.innerHTML = '<div class="bars-empty" style="grid-column:1/-1">Пока нет продаж за период</div>';
+      return;
+    }
+
+    const MAX_VISIBLE = 3;
+    const visible = data.slice(0, MAX_VISIBLE);
+    const rest = data.slice(MAX_VISIBLE);
+
+    visible.forEach((entry) => {
+      const { prof, skills, total: profTotal } = entry;
+      const pct = total > 0 ? Math.round((profTotal / total) * 100) : 0;
+      const sorted = [...skills].sort((a, b) => b.count - a.count);
+      const top = sorted[0];
+      const restCount = profTotal - top.count;
+      const topPct = profTotal > 0 ? Math.round((top.count / profTotal) * 100) : 0;
+      const restPct = 100 - topPct;
+      const icon = (PROFESSION_ICONS[prof.icon] || PROFESSION_ICONS.sparkles);
+      const color = prof.color || PALETTE[0];
+
+      const card = document.createElement('div');
+      card.className = 'ia-card';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.innerHTML = `
+        <div>
+          <div class="ia-card-title"><span class="ia-prof-icon" style="color:${esc(color)}">${icon}</span><span>${esc(prof.name)}</span></div>
+          <div class="ia-card-value">${pct}%</div>
+          <div class="ia-card-sub">${profTotal} ${pluralRu(profTotal, 'продажа', 'продажи', 'продаж')} • навыков: ${skills.length}</div>
+        </div>
+        <div class="ia-card-bottom">
+          <div class="ia-legend">
+            <div class="ia-legend-item"><span class="ia-legend-dot" style="background:var(--accent)"></span><span class="ia-legend-text">${esc(top.name)} ${topPct}%</span></div>
+            <div class="ia-legend-item"><span class="ia-legend-dot" style="background:var(--card-border-2)"></span><span class="ia-legend-text">Остальные ${restPct}%</span></div>
+          </div>
+          <div class="ia-donut">${this._iaDonutSvg(top.count, restCount)}</div>
+        </div>
+      `;
+      const open = () => { this.app.tma.haptic('light'); this.openIaProfileModal(entry); };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      grid.appendChild(card);
+    });
+
+    // Плашка «•••» — скрытые профили
+    if (rest.length > 0) {
+      const moreCard = document.createElement('div');
+      moreCard.className = 'ia-card ia-card-more';
+      moreCard.setAttribute('role', 'button');
+      moreCard.setAttribute('tabindex', '0');
+      moreCard.innerHTML = `
+        <div>
+          <div class="ia-card-title">Ещё профили</div>
+          <div class="ia-card-sub">нажмите, чтобы открыть</div>
+        </div>
+        <div class="ia-more-center">
+          <div>
+            <div class="ia-more-count">+${rest.length}</div>
+            <div class="ia-more-label">скрыто</div>
+          </div>
+          <div class="ia-dots-box"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      const open = () => { this.app.tma.haptic('light'); this.openIaMoreModal(rest, total); };
+      moreCard.addEventListener('click', open);
+      moreCard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      grid.appendChild(moreCard);
+    }
+  }
+
+  /* ---------- Analytics: модалка профиля ---------- */
+
+  openIaProfileModal(entry, fromMore = false) {
+    const { prof, skills, total: profTotal } = entry;
+    const overlay = this.elements.iaModalOverlay;
+    if (!overlay) return;
+    this._iaMoreData = this._iaMoreData || [];
+    this.elements.iaModalBack.classList.toggle('visible', fromMore);
+
+    const icon = (PROFESSION_ICONS[prof.icon] || PROFESSION_ICONS.sparkles);
+    const color = prof.color || PALETTE[0];
+    this.elements.iaModalTitle.innerHTML = `<span class="ia-prof-icon" style="color:${esc(color)};width:20px;height:20px;display:inline-flex">${icon}</span><span>${esc(prof.name)}</span>`;
+    this.elements.iaModalSubtitle.textContent = `${profTotal} ${pluralRu(profTotal, 'продажа', 'продажи', 'продаж')} за период • навыков: ${skills.length}`;
+
+    const sorted = [...skills].sort((a, b) => b.count - a.count);
+    const maxCount = sorted.length ? sorted[0].count : 1;
+    const rows = sorted.map((s) => {
+      const barPct = maxCount > 0 ? Math.round((s.count / maxCount) * 100) : 0;
+      return `
+        <tr>
+          <td>${esc(s.name)}</td>
+          <td><div class="ia-skill-bar"><div class="ia-skill-bar-fill" style="width:${barPct}%"></div></div></td>
+          <td>${s.count}</td>
+        </tr>
+      `;
+    }).join('');
+
+    this.elements.iaModalBody.innerHTML = `
+      <table class="ia-skills-table">
+        <thead>
+          <tr><th>Навык</th><th>Продажи</th><th>Шт.</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  openIaMoreModal(rest, total) {
+    const overlay = this.elements.iaModalOverlay;
+    if (!overlay) return;
+    this._iaMoreData = rest;
+    this.elements.iaModalBack.classList.remove('visible');
+    this.elements.iaModalTitle.textContent = 'Остальные профили';
+    this.elements.iaModalSubtitle.textContent = `Скрытых профилей: ${rest.length}`;
+
+    const list = document.createElement('div');
+    list.className = 'ia-other-list';
+    rest.forEach((entry) => {
+      const { prof, skills, total: profTotal } = entry;
+      const pct = total > 0 ? Math.round((profTotal / total) * 100) : 0;
+      const icon = (PROFESSION_ICONS[prof.icon] || PROFESSION_ICONS.sparkles);
+      const color = prof.color || PALETTE[0];
+      const item = document.createElement('div');
+      item.className = 'ia-other-item';
+      item.innerHTML = `
+        <div class="ia-other-left">
+          <div class="ia-other-avatar" style="color:${esc(color)}">${icon}</div>
+          <div>
+            <div class="ia-other-name">${esc(prof.name)}</div>
+            <div class="ia-other-meta">${profTotal} ${pluralRu(profTotal, 'продажа', 'продажи', 'продаж')} • навыков: ${skills.length}</div>
+          </div>
+        </div>
+        <div class="ia-other-pct">${pct}%</div>
+      `;
+      item.addEventListener('click', () => { this.app.tma.haptic('light'); this.openIaProfileModal(entry, true); });
+      list.appendChild(item);
+    });
+
+    this.elements.iaModalBody.innerHTML = '';
+    this.elements.iaModalBody.appendChild(list);
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  closeIaModal() {
+    const overlay = this.elements.iaModalOverlay;
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
   }
 
   /* ---------- Form: Profession (add/edit) ---------- */
@@ -2262,6 +2430,20 @@ class App {
         this.tma.haptic('light');
         this.renderAnalytics();
       });
+    });
+
+    // Модалка профиля (аналитика)
+    document.getElementById('iaModalClose').addEventListener('click', () => this.ui.closeIaModal());
+    document.getElementById('iaModalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'iaModalOverlay') this.ui.closeIaModal();
+    });
+    document.getElementById('iaModalBack').addEventListener('click', () => {
+      if (this.ui._iaMoreData && this.ui._iaMoreData.length) {
+        this.ui.openIaMoreModal(this.ui._iaMoreData, this.ui._iaTotal || 0);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.ui.closeIaModal();
     });
   }
 

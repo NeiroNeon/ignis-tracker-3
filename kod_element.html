@@ -1,0 +1,670 @@
+<!-- ===== Плашки профилей в стиле референса ===== -->
+<div id="ignis-analytics-widget">
+  <style>
+    #ignis-analytics-widget {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      max-width: 960px;
+      margin: 12px auto;
+      padding: 0 12px;
+      box-sizing: border-box;
+    }
+
+    #ignis-analytics-widget *,
+    #ignis-analytics-widget *::before,
+    #ignis-analytics-widget *::after {
+      box-sizing: border-box;
+    }
+
+    /* Сетка: 2 в ряд на мобильных, 4 на десктопе */
+    .ia-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 760px) {
+      .ia-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    /* Плашка */
+    .ia-card {
+      background: #1b1c20;
+      border: 1px solid #262830;
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 188px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #fff;
+      transition: border-color 0.18s, transform 0.18s, background 0.18s;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 760px) {
+      .ia-card {
+        padding: 16px;
+        min-height: 210px;
+      }
+    }
+
+    .ia-card:hover {
+      border-color: #3b76f6;
+      background: #1f2127;
+      transform: translateY(-2px);
+    }
+
+    .ia-card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e6e7eb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ia-card-value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 6px;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    @media (min-width: 760px) {
+      .ia-card-value {
+        font-size: 32px;
+      }
+    }
+
+    .ia-card-sub {
+      font-size: 10px;
+      color: #7b7f89;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Нижняя часть: легенда + диаграмма */
+    .ia-card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .ia-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ia-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.5px;
+      color: #8f939d;
+      min-width: 0;
+    }
+
+    .ia-legend-dot {
+      width: 9px;
+      height: 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .ia-legend-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Кольцевая диаграмма */
+    .ia-donut {
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 760px) {
+      .ia-donut {
+        width: 78px;
+        height: 78px;
+      }
+    }
+
+    .ia-donut svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Плашка "три точки" */
+    .ia-card-more {
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    .ia-more-center {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ia-dots-box {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 13px solid #2a2d36;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 760px) {
+      .ia-dots-box {
+        width: 78px;
+        height: 78px;
+        border-width: 15px;
+      }
+    }
+
+    .ia-dots-box span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #8ca6ff;
+    }
+
+    .ia-more-count {
+      font-size: 24px;
+      font-weight: 700;
+      color: #8ca6ff;
+      line-height: 1;
+    }
+
+    .ia-more-label {
+      font-size: 10px;
+      color: #8f939d;
+      margin-top: 4px;
+    }
+
+    /* ----- Модальное окно ----- */
+    .ia-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .ia-modal-overlay.active {
+      display: flex;
+    }
+
+    .ia-modal-content {
+      background: #1b1c20;
+      border: 1px solid #2a2d36;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 20px;
+      color: #e6e7eb;
+      position: relative;
+      animation: ia-modal-in 0.18s ease;
+    }
+
+    @keyframes ia-modal-in {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .ia-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #888c96;
+      font-size: 24px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .ia-modal-close:hover { color: #fff; }
+
+    .ia-modal-back {
+      background: none;
+      border: none;
+      color: #8ca6ff;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ia-modal-back.visible { display: inline-flex; }
+    .ia-modal-back:hover { text-decoration: underline; }
+
+    .ia-modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 28px;
+    }
+
+    .ia-modal-subtitle {
+      font-size: 12px;
+      color: #7b7f89;
+      margin-bottom: 16px;
+    }
+
+    /* Таблица навыков */
+    .ia-skills-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .ia-skills-table th,
+    .ia-skills-table td {
+      padding: 9px 6px;
+      text-align: left;
+      border-bottom: 1px solid #262830;
+      font-size: 13px;
+    }
+
+    .ia-skills-table th {
+      color: #7b7f89;
+      font-weight: 500;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .ia-skills-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+      color: #8ca6ff;
+      width: 48px;
+    }
+
+    .ia-skill-bar {
+      height: 5px;
+      background: #262830;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .ia-skill-bar-fill {
+      height: 100%;
+      background: #3b76f6;
+      border-radius: 3px;
+    }
+
+    /* Список остальных профилей в модалке */
+    .ia-other-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ia-other-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #22242a;
+      border: 1px solid #2a2d36;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .ia-other-item:hover {
+      border-color: #3b76f6;
+      background: #272a33;
+    }
+
+    .ia-other-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ia-other-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #2a2d36;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .ia-other-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ia-other-meta {
+      font-size: 11px;
+      color: #7b7f89;
+    }
+
+    .ia-other-pct {
+      font-size: 15px;
+      font-weight: 700;
+      color: #8ca6ff;
+      flex-shrink: 0;
+    }
+  </style>
+
+  <div class="ia-grid" id="ia-grid"></div>
+
+  <!-- Модалка -->
+  <div class="ia-modal-overlay" id="ia-modal-overlay">
+    <div class="ia-modal-content">
+      <button class="ia-modal-close" id="ia-modal-close" aria-label="Закрыть">×</button>
+      <button class="ia-modal-back" id="ia-modal-back">← Назад к списку</button>
+      <h2 class="ia-modal-title" id="ia-modal-title"></h2>
+      <p class="ia-modal-subtitle" id="ia-modal-subtitle"></p>
+      <div id="ia-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // ДАННЫЕ (добавьте 4+ профиля, чтобы увидеть плашку "•••")
+      // ============================================================
+      const PROFILES = [
+        {
+          id: 'p1', name: 'Кузнец', avatar: '⚒️',
+          skills: [
+            { name: 'Ковка оружия', level: 85 },
+            { name: 'Ковка брони', level: 72 },
+            { name: 'Зачарование', level: 60 },
+            { name: 'Ремонт', level: 90 }
+          ]
+        },
+        {
+          id: 'p2', name: 'Алхимик', avatar: '🧪',
+          skills: [
+            { name: 'Зельеварение', level: 92 },
+            { name: 'Сбор трав', level: 78 },
+            { name: 'Трансмутация', level: 55 },
+            { name: 'Яды', level: 68 }
+          ]
+        },
+        {
+          id: 'p3', name: 'Травник', avatar: '🌿',
+          skills: [
+            { name: 'Лечение травами', level: 88 },
+            { name: 'Сбор ингредиентов', level: 95 },
+            { name: 'Приготовление настоек', level: 70 },
+            { name: 'Знание флоры', level: 82 }
+          ]
+        },
+        {
+          id: 'p4', name: 'Рудокоп', avatar: '⛏️',
+          skills: [
+            { name: 'Добыча руды', level: 94 },
+            { name: 'Геологоразведка', level: 76 },
+            { name: 'Переработка', level: 64 }
+          ]
+        },
+        {
+          id: 'p5', name: 'Охотник', avatar: '🏹',
+          skills: [
+            { name: 'Стрельба', level: 89 },
+            { name: 'Следопытство', level: 81 },
+            { name: 'Свежевание', level: 73 }
+          ]
+        }
+      ];
+
+      const MAX_VISIBLE = 3;
+      const COLORS = ['#3b76f6', '#8ca6ff'];
+      const R = 36;
+      const CIRC = 2 * Math.PI * R;
+
+      function getAveragePercent(profile) {
+        if (!profile.skills.length) return 0;
+        const sum = profile.skills.reduce((a, s) => a + s.level, 0);
+        return Math.round(sum / profile.skills.length);
+      }
+
+      // Кольцевая диаграмма из 2 сегментов (топ-1 и остальные), как на референсе
+      function createDonut(profile) {
+        const sorted = [...profile.skills].sort((a, b) => b.level - a.level);
+        const top = sorted[0] || { name: '—', level: 0 };
+        const restSum = sorted.slice(1).reduce((a, s) => a + s.level, 0);
+        const total = top.level + restSum || 1;
+
+        // Доли с небольшим зазором между сегментами
+        const gap = 5;
+        const p1 = Math.max(0, (top.level / total) * CIRC - gap);
+        const p2 = Math.max(0, (restSum / total) * CIRC - gap);
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+
+        function addSegment(len, offset, color) {
+          const c = document.createElementNS(svgNS, 'circle');
+          c.setAttribute('cx', '50');
+          c.setAttribute('cy', '50');
+          c.setAttribute('r', String(R));
+          c.setAttribute('fill', 'none');
+          c.setAttribute('stroke', color);
+          c.setAttribute('stroke-width', '14');
+          c.setAttribute('stroke-dasharray', `${len} ${CIRC - len}`);
+          c.setAttribute('stroke-dashoffset', String(offset));
+          c.setAttribute('transform', 'rotate(-90 50 50)');
+          svg.appendChild(c);
+        }
+
+        addSegment(p1, 0, COLORS[0]);
+        addSegment(p2, -top.level / total * CIRC, COLORS[1]);
+
+        // Легенда (топ-1 и "Остальные")
+        const legend = document.createElement('div');
+        legend.className = 'ia-legend';
+
+        const item1 = document.createElement('div');
+        item1.className = 'ia-legend-item';
+        item1.innerHTML = `<span class="ia-legend-dot" style="background:${COLORS[0]}"></span><span class="ia-legend-text">${top.name} ${Math.round(top.level / total * 100)}%</span>`;
+
+        const item2 = document.createElement('div');
+        item2.className = 'ia-legend-item';
+        item2.innerHTML = `<span class="ia-legend-dot" style="background:${COLORS[1]}"></span><span class="ia-legend-text">Остальные ${Math.round(restSum / total * 100)}%</span>`;
+
+        legend.appendChild(item1);
+        legend.appendChild(item2);
+
+        return { svg, legend };
+      }
+
+      // ============================================================
+      // Рендер сетки
+      // ============================================================
+      const grid = document.getElementById('ia-grid');
+
+      PROFILES.slice(0, MAX_VISIBLE).forEach(profile => {
+        const percent = getAveragePercent(profile);
+        const { svg, legend } = createDonut(profile);
+
+        const card = document.createElement('div');
+        card.className = 'ia-card';
+
+        const top = document.createElement('div');
+        top.innerHTML = `
+          <div class="ia-card-title">${profile.avatar} ${profile.name}</div>
+          <div class="ia-card-value">${percent}%</div>
+          <div class="ia-card-sub">навыков: ${profile.skills.length}</div>
+        `;
+        card.appendChild(top);
+
+        const bottom = document.createElement('div');
+        bottom.className = 'ia-card-bottom';
+        bottom.appendChild(legend);
+
+        const donutWrap = document.createElement('div');
+        donutWrap.className = 'ia-donut';
+        donutWrap.appendChild(svg);
+        bottom.appendChild(donutWrap);
+
+        card.appendChild(bottom);
+        card.addEventListener('click', () => openProfileModal(profile));
+        grid.appendChild(card);
+      });
+
+      // Плашка с тремя точками, если профилей больше 3
+      if (PROFILES.length > MAX_VISIBLE) {
+        const restCount = PROFILES.length - MAX_VISIBLE;
+        const moreCard = document.createElement('div');
+        moreCard.className = 'ia-card ia-card-more';
+
+        moreCard.innerHTML = `
+          <div>
+            <div class="ia-card-title">Ещё профили</div>
+            <div class="ia-card-sub">нажмите, чтобы открыть</div>
+          </div>
+          <div class="ia-more-center">
+            <div>
+              <div class="ia-more-count">+${restCount}</div>
+              <div class="ia-more-label">скрыто</div>
+            </div>
+            <div class="ia-dots-box"><span></span><span></span><span></span></div>
+          </div>
+        `;
+
+        moreCard.addEventListener('click', openMoreModal);
+        grid.appendChild(moreCard);
+      }
+
+      // ============================================================
+      // Модалки
+      // ============================================================
+      const overlay = document.getElementById('ia-modal-overlay');
+      const modalTitle = document.getElementById('ia-modal-title');
+      const modalSubtitle = document.getElementById('ia-modal-subtitle');
+      const modalBody = document.getElementById('ia-modal-body');
+      const closeBtn = document.getElementById('ia-modal-close');
+      const backBtn = document.getElementById('ia-modal-back');
+
+      function openProfileModal(profile, fromMore = false) {
+        backBtn.classList.toggle('visible', fromMore);
+        modalTitle.textContent = `${profile.avatar} ${profile.name}`;
+        modalSubtitle.textContent = `Средний уровень навыков: ${getAveragePercent(profile)}%`;
+
+        const sorted = [...profile.skills].sort((a, b) => b.level - a.level);
+        const rows = sorted.map(s => `
+          <tr>
+            <td>${s.name}</td>
+            <td><div class="ia-skill-bar"><div class="ia-skill-bar-fill" style="width:${s.level}%"></div></div></td>
+            <td>${s.level}%</td>
+          </tr>
+        `).join('');
+
+        modalBody.innerHTML = `
+          <table class="ia-skills-table">
+            <thead>
+              <tr><th>Навык</th><th>Уровень</th><th>%</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function openMoreModal() {
+        backBtn.classList.remove('visible');
+        modalTitle.textContent = 'Остальные профили';
+        modalSubtitle.textContent = `Показано ${PROFILES.length - MAX_VISIBLE} из ${PROFILES.length}`;
+
+        const rest = PROFILES.slice(MAX_VISIBLE);
+        modalBody.innerHTML = '<div class="ia-other-list"></div>';
+        const list = modalBody.firstElementChild;
+
+        rest.forEach(profile => {
+          const item = document.createElement('div');
+          item.className = 'ia-other-item';
+          item.innerHTML = `
+            <div class="ia-other-left">
+              <div class="ia-other-avatar">${profile.avatar}</div>
+              <div>
+                <div class="ia-other-name">${profile.name}</div>
+                <div class="ia-other-meta">${profile.skills.length} навыка</div>
+              </div>
+            </div>
+            <div class="ia-other-pct">${getAveragePercent(profile)}%</div>
+          `;
+          item.addEventListener('click', () => openProfileModal(profile, true));
+          list.appendChild(item);
+        });
+
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      backBtn.addEventListener('click', openMoreModal);
+
+      function closeModal() {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      closeBtn.addEventListener('click', closeModal);
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+    })();
+  </script>
+</div>
+<!-- ===== /Плашки профилей ===== -->
