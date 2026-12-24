@@ -9,7 +9,7 @@
 
 export const APP_CONFIG = {
   name: 'Трекер Игниса',
-  version: '3.1.1',
+  version: '3.1.2',
   storageKey: 'profession_tracker_v2',
   storageVersion: 2,
   prefsKey: 'profession_tracker_prefs',
