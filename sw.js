@@ -2,7 +2,7 @@
  * Service Worker — Profession Tracker
  * Кеширование статических ресурсов для офлайн-работы
  */
-const CACHE_NAME = 'ignis-tracker-v3.1.0';
+const CACHE_NAME = 'ignis-tracker-v3.1.1';
 const ASSETS = [
   './',
   './index.html',
