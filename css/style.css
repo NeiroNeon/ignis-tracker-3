@@ -337,6 +337,9 @@ button { background: none; border: none; cursor: pointer; }
 ul, ol { list-style: none; }
 input::placeholder { color: var(--text-tertiary); }
 
+/* Единое правило скрытия элементов — используется повсеместно в HTML и JS */
+.hidden { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
 /* ---------- Единый паттерн интерактивных состояний ---------- */
 :where(button, a, input, select, textarea, .interactive) {
   transition: background-color var(--transition),
