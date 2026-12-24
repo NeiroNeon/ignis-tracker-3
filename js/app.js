@@ -119,6 +119,21 @@ class UI {
     if (root) root.scrollTop = 0;
   }
 
+  /* ---------- Mutual exclusion: закрыть все оверлеи перед открытием нового ---------- */
+  closeAllOverlays() {
+    const ids = [
+      'overlayProf', 'overlaySkill', 'overlayEmbAssign', 'overlay',
+      'overlayProfile', 'confirmModal', 'overlaySettings', 'onboardOverlay', 'overlayContact',
+      'iaModalOverlay',
+    ];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+    });
+  }
+
   /* ---------- Dashboard (Professions) ---------- */
   profStats(prof) {
     const state = this.app.state;
@@ -870,6 +885,7 @@ class UI {
 
   openIaProfileModal(entry, fromMore = false) {
     const { prof, skills, total: profTotal } = entry;
+    this.closeAllOverlays();
     const overlay = this.elements.iaModalOverlay;
     if (!overlay) return;
     this._iaMoreData = this._iaMoreData || [];
@@ -952,6 +968,7 @@ class UI {
 
   /* ---------- Form: Profession (add/edit) ---------- */
   openProfForm(prof) {
+    this.closeAllOverlays();
     const { overlayProf, profSheetTitle, profNameInput, profDescInput, profCdInput, profSaveBtn, iconPicker, colorPicker } = this.elements;
 
     this.app.editingProfId = prof ? prof.id : null;
@@ -1106,6 +1123,7 @@ class UI {
 
   /* ---------- Form: Skill (add/edit) ---------- */
   openSkillForm(profId, skill = null) {
+    this.closeAllOverlays();
     const { overlaySkill, skillSheetTitle, skillNameInput, skillDescInput, skillSaveBtn, skillIconPicker, presetChips } = this.elements;
 
     this.app.editingSkillId = skill ? skill.id : null;
@@ -1205,6 +1223,7 @@ class UI {
     const { overlayEmbAssign, embAssignTitle, embAssignHint, embAssignList, embAssignCreate } = this.elements;
     const prof = this.app.getProf(profId);
     if (!prof) return;
+    this.closeAllOverlays();
 
     // Эмблему занимает первый ещё не занятый навык (эмблемы показываются в порядке списка)
     const shown = new Set((prof.skills || []).map((s) => s.id).slice(0, 4));
@@ -1272,6 +1291,7 @@ class UI {
   /* ---------- Skill Profile Sheet ---------- */
   openSkillProfile(prof, skill) {
     const app = this.app;
+    this.closeAllOverlays();
     const st = app.state.skills[skill.id] || { readyAt: null, sales: [] };
     app.profileSkillId = skill.id;
 
@@ -1345,6 +1365,7 @@ class UI {
   /* ---------- Bottom Sheet (Sale) ---------- */
   openSheet(skill) {
     this.app.pendingSkill = skill;
+    this.closeAllOverlays();
     this.elements.sheetTitle.textContent = `Продажа — ${skill.name}`;
     this.elements.sheetSum.value = '';
     this.elements.sheetNote.value = '';
@@ -1474,6 +1495,7 @@ class UI {
 
   /* ---------- Confirm ---------- */
   askConfirm({ title, desc, okText, cancelText = 'Отмена', danger = true, onOk }) {
+    this.closeAllOverlays();
     this.elements.confirmTitle.textContent = title;
     this.elements.confirmDesc.textContent = desc;
     this.elements.confirmOk.textContent = okText;
@@ -1495,6 +1517,7 @@ class UI {
   openSettings() {
     const { overlaySettings, themeSwitch } = this.elements;
     if (!overlaySettings) return;
+    this.closeAllOverlays();
     this._syncThemeUI();
     overlaySettings.classList.add('open');
     overlaySettings.setAttribute('aria-hidden', 'false');
@@ -1559,6 +1582,7 @@ class UI {
 
   startOnboarding() {
     this._obStep = 0;
+    this.closeAllOverlays();
     const { onboardOverlay, onboardDots } = this.elements;
     if (!onboardOverlay) return;
     onboardDots.innerHTML = this.onboardingSteps.map(() => '<span class="onboard-dot"></span>').join('');
@@ -1611,6 +1635,7 @@ class UI {
   openContactSheet() {
     const { overlayContact, contactList } = this.elements;
     if (!overlayContact) return;
+    this.closeAllOverlays();
     const cfg = APP_CONFIG.contact;
 
     const ico = {
