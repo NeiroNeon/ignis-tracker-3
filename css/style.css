@@ -2732,3 +2732,19 @@ input::placeholder { color: var(--text-tertiary); }
 
 /* cal-day empty / num fallback */
 .cal-day.empty { background: var(--card-border-2); }
+
+
+/* ============================================================
+   MISSING CSS CLASSES — DRAG/HOLD/DISABLED STATES
+   ============================================================ */
+
+/* Calendar arrow disabled state */
+.cal-arrow.disabled { opacity: 0.3; pointer-events: none; }
+
+/* Emblem drag states */
+.pc-emb.dragging { opacity: 0.4; transform: scale(0.95); }
+.emb-ghost { position: fixed; pointer-events: none; z-index: 9999; opacity: 0.8; transform: translate(0, 0); }
+
+/* Secret hold ring holding state */
+.secret-hold-ring.holding { opacity: 1; }
+.secret-hold-ring:not(.holding) { opacity: 0; pointer-events: none; }
