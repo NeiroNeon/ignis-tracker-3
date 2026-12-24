@@ -287,9 +287,9 @@ class UI {
       if (!drag) return;
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) > 6) {
-        drag.moved = true;
-        el0(drag.el).classList.add('dragging');
+        if (!drag.moved && Math.hypot(dx, dy) > 6) {
+          drag.moved = true;
+          drag.el.classList.add('dragging');
         drag.ghost = makeGhost(drag.el);
         document.body.appendChild(drag.ghost);
       }
@@ -306,7 +306,6 @@ class UI {
       }
     };
 
-    const el0 = (el) => el;
     const makeGhost = (el) => {
       const g = el.cloneNode(true);
       g.classList.add('emb-ghost');

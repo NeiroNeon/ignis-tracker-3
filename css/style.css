@@ -209,7 +209,7 @@
   --cal-day-bg-strong: rgba(255,55,95,0.32);
   --cal-day-border-strong: rgba(255,55,95,0.60);
   --cal-l1-bg: rgba(255,55,95,0.12);
-  --cal-l1-border: rgba(2,55,95,0.25);
+  --cal-l1-border: rgba(255,55,95,0.25);
   --cal-l2-bg: rgba(255,55,95,0.28);
   --cal-l2-border: rgba(255,55,95,0.42);
   --cal-l3-bg: rgba(255,55,95,0.48);
@@ -388,7 +388,7 @@ input::placeholder { color: var(--text-tertiary); }
 }
 
 .header .action-btn { flex-shrink: 0; position: relative; z-index: 1; }
-.header .action-btn.hidden { display: grid !important; visibility: hidden !important; pointer-events: none !important; }
+.header .action-btn.hidden { display: none !important; visibility: hidden !important; pointer-events: none !important; }
 
 .header-title {
   font-family: var(--font-display);
